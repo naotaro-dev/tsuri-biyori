@@ -40,8 +40,8 @@ def parse(text):
                 t, v = line[base+k*7:base+k*7+4], line[base+k*7+4:base+k*7+7]
                 if t.strip() in ('9999', '') or v.strip() in ('999', ''):
                     continue
-                t = int(t)
-                r.append([f'{t//100:02d}:{t%100:02d}', int(v)])
+                hh, mm = int(t[:2] or 0), int(t[2:] or 0)   # 例：'18 3' → 18:03
+                r.append([f'{hh:02d}:{mm:02d}', int(v)])
             return r
         out[d.isoformat()] = {'h': hourly, 'hi': ev(80), 'lo': ev(108)}
     return out
