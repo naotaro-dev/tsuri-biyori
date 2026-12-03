@@ -99,6 +99,7 @@ h2{font-size:22px;margin:4px 0 8px}
 .shp{touch-action:pan-y;overscroll-behavior:contain}
 .shh{background:var(--sea);color:#fff;padding:18px max(5vw,18px) 14px;position:relative;overflow:hidden}
 .shh .art{max-width:320px;margin:0 auto;aspect-ratio:2/1}.shh .art svg{width:100%;height:100%;display:block}
+.sz{margin:2px 0 0;font-size:13px;opacity:.85}.sz b{font-size:15px;margin:0 2px}
 .shh h2{color:#fff;margin:6px 0 0;font-size:28px}.shh .al{margin:0;font-size:13px;opacity:.85}
 .shi{padding:16px max(5vw,18px) 28px}
 .shi h4{font-size:16px;margin:20px 0 8px;padding-left:10px;border-left:4px solid var(--acc)}
@@ -362,13 +363,19 @@ const ZUKAN={
     tips:['一度底まで沈めてから、底付近をゆっくり巻いてくる','離岸流や、海底の地形が変わる所に潜んでいることが多い','歯が鋭いので、取り込んだらフィッシュグリップを使う'],
     rigs:['minnow','shorejig'],note:'刺身・昆布締め・ムニエル。縁側（エンガワ）は格別。小さいヒラメは資源保護のためリリースを。'}
 };
+/* サイズの目安（岸釣りでよく釣れるサイズ／大きいもの） */
+const SIZE={'ホッケ':['25〜40cm','45cm超'],'チカ':['10〜18cm','20cm前後'],'コマイ':['20〜30cm','35cm超'],
+ 'ソイ類':['20〜35cm','40cm超（クロソイは50cm級も）'],'アブラコ':['25〜40cm','50cm超'],'ソイ・アブラコ':['20〜40cm','50cm超'],
+ 'ニシン':['25〜32cm','35cm前後'],'サクラマス':['45〜60cm','70cm超'],'ブリ':['40〜60cm（フクラギ）','80cm超'],
+ 'カレイ':['20〜30cm','40cm超'],'アメマス':['40〜60cm','70cm超'],'サバ・イワシ':['イワシ15〜20cm・サバ25〜35cm','サバで40cm前後'],
+ 'サケ':['60〜75cm','80cm超'],'マメイカ':['胴の長さ8〜12cm','胴15cm前後'],'ヒラメ':['40〜60cm','70cm超（座布団級）']};
 const MON='1 2 3 4 5 6 7 8 9 10 11 12'.split(' ');
 let lastFocus=null;
 function openZ(name,rid){
   const z=ZUKAN[name];if(!z)return;
   const r=REGIONS.find(x=>x.id===rid),f=r&&r.fish.find(x=>x.n===name),now=new Date().getMonth()+1;
   const mon=f?`<h4>${r.name}での時期</h4><div class="mon">${MON.map(m=>{const n=+m;return`<span class="${f.p.includes(n)?'pk':f.m.includes(n)?'on':''} ${n===now?'now':''}">${m}</span>`}).join('')}</div><p class="leg">朱＝旬、青＝釣れる時期、枠＝今月。釣り方の目安：${f.how}</p>`:'';
-  $('#shC').innerHTML=`<div class="shh"><div class="art">${ART[z.art]()}</div><h2 id="shT">${name}</h2><p class="al">${z.alias}</p></div>
+  $('#shC').innerHTML=`<div class="shh"><div class="art">${ART[z.art]()}</div><h2 id="shT">${name}</h2><p class="al">${z.alias}</p>${SIZE[name]?`<p class="sz">サイズの目安：<b>${SIZE[name][0]}</b>（大きいもので${SIZE[name][1]}）</p>`:''}</div>
    <div class="shi"><p class="lead">${z.lead}</p>
    <h4>習性</h4><ul>${z.hab.map(x=>`<li>${x}</li>`).join('')}</ul>
    <h4>効果的な釣り方</h4><dl class="kv"><dt>時間帯</dt><dd>${z.time}</dd><dt>棚</dt><dd>${z.tana}</dd><dt>エサ</dt><dd>${z.bait}</dd></dl>
