@@ -716,7 +716,7 @@ function renderCtl(){
   if(st.view==='hot'){
     $('#ctl').innerHTML='<p class="hint">予報が出ている日の中から、◎のエリアだけを日付順に表示します。エリアをタップすると詳細へ。</p>';
   }else if(st.view==='date'){
-    const days=[...Array(10)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b></button>`}).join('');
+    const days=[...Array(14)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b></button>`}).join('');
     const prev=$('#ctl .days');const keep=prev?prev.scrollLeft:null;
     $('#ctl').innerHTML=`<div class="days">${days}</div><div class="row" style="margin-top:8px"><label for="dt" style="font-size:14px">日付を指定</label><input type="date" id="dt" min="${TODAY}" max="${add(TODAY,90)}" value="${st.date}"></div>`;
     /* 選んだ日付が見える位置にスクロールを保つ */
