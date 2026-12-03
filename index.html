@@ -39,12 +39,7 @@ hr.sep{border:0;border-top:1px solid rgba(255,255,255,.4);margin:0 0 14px}
 .days button{flex:none;min-width:54px;min-height:56px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
 .days button b{display:block;font-size:18px}
 .ico{display:inline-block;vertical-align:-3px;margin-right:3px;flex:none}
-.ci{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px;min-height:38px}
-.ci .cw{height:22px}.ci .cw .ico{margin:0}.ci .ca{display:flex;gap:2px;height:13px}.ci .ca .ico{margin:0;vertical-align:top}
-.ci .off{opacity:.25}.ci .cx{font-size:10px;opacity:.7;margin-top:8px}
-.days button{min-height:96px;padding:6px 0}
-.cleg{font-size:12px;opacity:.85;margin:6px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.cleg .ico{vertical-align:-2px}
+.cleg{font-size:13px;opacity:.9;margin:6px 0 0}
 .wx2{display:flex;flex-wrap:wrap;gap:2px 12px}.wx2 span{white-space:nowrap}
 .days button[aria-pressed=true]{background:#fff;color:#1f5d7a;border-color:#fff}
 .days .sat{color:#bfe3ff}.days .sun{color:#ffc9bd}
@@ -611,18 +606,16 @@ const windI=(c='currentColor',sz=16)=>`<svg class="ico" width="${sz}" height="${
 const waveI=(c='currentColor',sz=16)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 10c2.5 0 2.5-2.5 5-2.5S9.5 10 12 10s2.5-2.5 5-2.5 2.5 2.5 5 2.5"/><path d="M2 16.5c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5"/></svg>`;
 const LV=['#3b8fb8','#e0a020','#e8502a'];
 const windLv=ws=>ws>10?2:ws>7?1:0, waveLv=h=>h>1.5?2:h>.8?1:0;
-/* 日付ボタン用：表示中のエリアで多い天気と、風・波の予報があるか */
-function chipIcons(s){
-  const i=Math.round((parse(s)-parse(TODAY))/864e5);
-  if(i>13)return'<small class="cx">予報外</small>';
-  const ws=Object.values(WX).map(x=>x.days[s]).filter(Boolean);
-  if(!ws.length)return'<span class="cw"></span><span class="ca"></span>';
-  const cnt={};ws.forEach(w=>cnt[w.cond]=(cnt[w.cond]||0)+1);
-  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-  const hw=ws.some(w=>w.ws!=null),hv=ws.some(w=>w.wave!=null);
-  return`<span class="cw">${wIcon(top,22)}</span><span class="ca"><span class="${hw?'':'off'}">${windI('currentColor',13)}</span><span class="${hv?'':'off'}">${waveI('currentColor',13)}</span></span>`;
+/* 日付ボタンの下：波データがある期間のお知らせ */
+function wavNote(){
+  const ms=Object.values(WX);
+  if(!ms.length)return'予報データを確認中…';
+  if(!ms.some(x=>x.mode==='live'))return'プレビュー版のため、波のデータはありません';
+  let last=null;ms.forEach(x=>Object.entries(x.days).forEach(([k,w])=>{if(w.wave!=null&&(!last||k>last))last=k}));
+  if(!last)return'波のデータが取得できませんでした';
+  const n=add(last,1),d=dl(n);return`${d.md}（${d.w}）からは、波のデータがありません`;
 }
-const updateChips=()=>document.querySelectorAll('[data-ci]').forEach(e=>e.innerHTML=chipIcons(e.dataset.ci));
+const updateChips=()=>{const e=document.getElementById('cleg');if(e)e.textContent=wavNote()};
 const dl=s=>{const d=parse(s);return{md:(d.getMonth()+1)+'/'+d.getDate(),w:DOW[d.getDay()],cls:d.getDay()===6?'sat':d.getDay()===0?'sun':''}};
 
 let st={view:'date',date:TODAY,reg:'shako',top:false,meth:[]};
@@ -755,9 +748,9 @@ function renderCtl(){
   if(st.view==='hot'){
     $('#ctl').innerHTML='<p class="hint">予報が出ている日の中から、◎のエリアだけを日付順に表示します。エリアをタップすると詳細へ。</p>';
   }else if(st.view==='date'){
-    const days=[...Array(14)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b><span class="ci" data-ci="${s}">${chipIcons(s)}</span></button>`}).join('');
+    const days=[...Array(14)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b></button>`}).join('');
     const prev=$('#ctl .days');const keep=prev?prev.scrollLeft:null;
-    $('#ctl').innerHTML=`<div class="days">${days}</div><p class="cleg">${wIcon('晴れ',14)}表示中のエリアで多い天気　${windI('currentColor',12)}${waveI('currentColor',12)}風・波の予報あり（薄い＝データなし）</p><div class="row" style="margin-top:8px"><label for="dt" style="font-size:14px">日付を指定</label><input type="date" id="dt" min="${TODAY}" max="${add(TODAY,90)}" value="${st.date}"></div>`;
+    $('#ctl').innerHTML=`<div class="days">${days}</div><p class="cleg" id="cleg">${wavNote()}</p><div class="row" style="margin-top:8px"><label for="dt" style="font-size:14px">日付を指定</label><input type="date" id="dt" min="${TODAY}" max="${add(TODAY,90)}" value="${st.date}"></div>`;
     /* 選んだ日付が見える位置にスクロールを保つ */
     {const dz=$('#ctl .days'),sel=dz.querySelector('[aria-pressed=true]');
      if(keep!==null)dz.scrollLeft=keep;
