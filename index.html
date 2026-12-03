@@ -38,6 +38,14 @@ hr.sep{border:0;border-top:1px solid rgba(255,255,255,.4);margin:0 0 14px}
 .days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .days button{flex:none;min-width:54px;min-height:56px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
 .days button b{display:block;font-size:18px}
+.ico{display:inline-block;vertical-align:-3px;margin-right:3px;flex:none}
+.ci{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px;min-height:38px}
+.ci .cw{height:22px}.ci .cw .ico{margin:0}.ci .ca{display:flex;gap:2px;height:13px}.ci .ca .ico{margin:0;vertical-align:top}
+.ci .off{opacity:.25}.ci .cx{font-size:10px;opacity:.7;margin-top:8px}
+.days button{min-height:96px;padding:6px 0}
+.cleg{font-size:12px;opacity:.85;margin:6px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.cleg .ico{vertical-align:-2px}
+.wx2{display:flex;flex-wrap:wrap;gap:2px 12px}.wx2 span{white-space:nowrap}
 .days button[aria-pressed=true]{background:#fff;color:#1f5d7a;border-color:#fff}
 .days .sat{color:#bfe3ff}.days .sun{color:#ffc9bd}
 .days button[aria-pressed=true].sat,.days button[aria-pressed=true].sun{color:#1f5d7a}
@@ -584,7 +592,37 @@ const moon=s=>{const[y,m,d]=s.split('-').map(Number);const t=(Date.UTC(y,m-1,d,3
 const tide=s=>TIDE[Math.round(moon(s))%30];
 const adiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
 const dirName=d=>DIR[Math.round(d/22.5)%16];
-const wcode=c=>c===0?'晴れ':c<=3?'くもり':c<=48?'霧':c<=67?'雨':c<=77?'雪':c<=82?'にわか雨':c<=86?'にわか雪':'雷雨';
+const wcode=c=>c<=1?'晴れ':c===2?'晴れ時々くもり':c===3?'くもり':c<=48?'霧':(c>=56&&c<=57)||(c>=66&&c<=67)?'みぞれ':c<=67?'雨':c<=77?'雪':c<=82?'にわか雨':c<=86?'にわか雪':'雷雨';
+/* ===== 天気・風・波のマーク（オリジナルの簡易アイコン） ===== */
+const CLOUD=(dy=0,dx=0)=>`<path d="M${7+dx} ${18+dy}h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 ${7+dx} ${18+dy}z" fill="#e8eef1" stroke="#8ea3ad" stroke-width="1.3" stroke-linejoin="round"/>`;
+const SUN=(cx=12,cy=12,r=5)=>`<g stroke="#f5b324" stroke-width="2" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${cx}" y1="${cy-r-4.5}" x2="${cx}" y2="${cy-r-2}" transform="rotate(${a} ${cx} ${cy})"/>`).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffc83d"/>`;
+const WI={
+ sun:SUN(),
+ cloud:CLOUD(),
+ suncloud:SUN(9,9,4)+CLOUD(3,2),
+ rain:CLOUD(-3)+'<g stroke="#3d9ad6" stroke-width="2" stroke-linecap="round"><line x1="9" y1="18" x2="8" y2="21"/><line x1="13" y1="18" x2="12" y2="21"/><line x1="17" y1="18" x2="16" y2="21"/></g>',
+ snow:CLOUD(-3)+'<g fill="#7cc3ea"><circle cx="8.5" cy="19.5" r="1.6"/><circle cx="12.5" cy="21" r="1.6"/><circle cx="16.5" cy="19.5" r="1.6"/></g>',
+ sleet:CLOUD(-3)+'<line x1="9" y1="18" x2="8" y2="21" stroke="#3d9ad6" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="20" r="1.6" fill="#7cc3ea"/><line x1="17" y1="18" x2="16" y2="21" stroke="#3d9ad6" stroke-width="2" stroke-linecap="round"/>',
+ fog:'<g stroke="#9aaeb7" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="6" y1="13" x2="18" y2="13"/><line x1="4" y1="17" x2="20" y2="17"/></g>',
+ thunder:CLOUD(-3)+'<path d="M13 15l-3 4h3l-2 4" fill="none" stroke="#f5b324" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
+const WKEY={'晴れ':'sun','晴れ時々くもり':'suncloud','くもり':'cloud','霧':'fog','雨':'rain','にわか雨':'rain','雪':'snow','にわか雪':'snow','みぞれ':'sleet','雷雨':'thunder'};
+const wIcon=(cond,sz=18)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${WI[WKEY[cond]||'cloud']}</svg>`;
+const windI=(c='currentColor',sz=16)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 9h10a3 3 0 1 0-3-3"/><path d="M3 14h14a3 3 0 1 1-3 3"/><path d="M3 19h6"/></svg>`;
+const waveI=(c='currentColor',sz=16)=>`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 10c2.5 0 2.5-2.5 5-2.5S9.5 10 12 10s2.5-2.5 5-2.5 2.5 2.5 5 2.5"/><path d="M2 16.5c2.5 0 2.5-2.5 5-2.5s2.5 2.5 5 2.5 2.5-2.5 5-2.5 2.5 2.5 5 2.5"/></svg>`;
+const LV=['#3b8fb8','#e0a020','#e8502a'];
+const windLv=ws=>ws>10?2:ws>7?1:0, waveLv=h=>h>1.5?2:h>.8?1:0;
+/* 日付ボタン用：表示中のエリアで多い天気と、風・波の予報があるか */
+function chipIcons(s){
+  const i=Math.round((parse(s)-parse(TODAY))/864e5);
+  if(i>13)return'<small class="cx">予報外</small>';
+  const ws=Object.values(WX).map(x=>x.days[s]).filter(Boolean);
+  if(!ws.length)return'<span class="cw"></span><span class="ca"></span>';
+  const cnt={};ws.forEach(w=>cnt[w.cond]=(cnt[w.cond]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
+  const hw=ws.some(w=>w.ws!=null),hv=ws.some(w=>w.wave!=null);
+  return`<span class="cw">${wIcon(top,22)}</span><span class="ca"><span class="${hw?'':'off'}">${windI('currentColor',13)}</span><span class="${hv?'':'off'}">${waveI('currentColor',13)}</span></span>`;
+}
+const updateChips=()=>document.querySelectorAll('[data-ci]').forEach(e=>e.innerHTML=chipIcons(e.dataset.ci));
 const dl=s=>{const d=parse(s);return{md:(d.getMonth()+1)+'/'+d.getDate(),w:DOW[d.getDay()],cls:d.getDay()===6?'sat':d.getDay()===0?'sun':''}};
 
 let st={view:'date',date:TODAY,reg:'shako',top:false,meth:[]};
@@ -647,9 +685,9 @@ function score(r,s){
 const fishHTML=(f,rid)=>f.length?`<ul class="fish">${f.map(x=>{const inner=`${x.n}${x.pk?'<span class="t">旬</span>':''}`;
   return`<li class="${x.pk?'pk':''} ${fit(x.n)?'':'dim'}">${ZUKAN[x.n]?`<button class="fb" data-f="${x.n}" data-r="${rid}">${inner}<span class="z">図鑑</span></button>`:inner}</li>`}).join('')}</ul>`:'<p class="why">この時期に狙える魚のデータなし</p>';
 const wxHTML=(w,r)=>{if(!w)return'<div class="wx"><span>予報範囲外（季節と潮回りのみで判定）</span></div>';
-  const a=[`<span>${w.cond}</span>`,`<span>${w.hi}℃／${w.lo}℃</span>`,`<span>降水${w.pop}%</span>`];
-  if(w.ws!=null)a.push(`<span>${dirName(w.wd)}の風 最大${w.ws.toFixed(1)}m/s</span>`);
-  if(w.wave!=null)a.push(`<span>波 ${w.wave.toFixed(1)}m</span>`);
+  const a=[`<span>${wIcon(w.cond)}${w.cond}</span>`,`<span>${w.hi}℃／${w.lo}℃</span>`,`<span>降水${w.pop}%</span>`];
+  if(w.ws!=null)a.push(`<span>${windI(LV[windLv(w.ws)])}${dirName(w.wd)}の風 最大${w.ws.toFixed(1)}m/s</span>`);
+  if(w.wave!=null)a.push(`<span>${waveI(LV[waveLv(w.wave)])}波 ${w.wave.toFixed(1)}m</span>`);
   return`<div class="wx">${a.join('')}</div>`};
 
 function card(r,s){
@@ -659,6 +697,7 @@ function card(r,s){
    <p class="why">${c.td}${c.why.length?'・'+c.why.join('・'):''}</p>${wxHTML(c.w,r)}${fishHTML(c.fish,r.id)}</div>`;
 }
 function setMode(){
+  updateChips();
   const ms=Object.values(WX).map(x=>x.mode);
   $('#mode').textContent=!ms.length?'予報データを確認中…':ms.includes('live')?'最新の予報（Open-Meteo）で判定中・風と波を含む':'プレビュー版：12/2時点の天気予報（ウェザーニューズ）で判定中。風・波はブラウザで直接開いた時だけ取得します';
 }
@@ -691,7 +730,7 @@ function renderReg(){
   const fm=r.fish.filter(f=>f.m.includes(mo));
   const list=[...Array(14)].map((_,i)=>add(TODAY,i)).filter(s=>!st.top||score(r,s).g<=2);
   const rows=!list.length?'<p class="empty">この先14日で◎・○の日はありません。チェックを外すと全日程を見られます。</p>':list.map(s=>{const c=score(r,s),d=dl(s),w=c.w;
-    const wx=w?[w.cond,`降水${w.pop}%`,w.ws!=null?`${dirName(w.wd)} ${w.ws.toFixed(0)}m/s`:'',w.wave!=null?`波${w.wave.toFixed(1)}m`:''].filter(Boolean).join('・'):'予報範囲外';
+    const wx=w?`<span class="wx2">${[`<span>${wIcon(w.cond)}${w.cond}</span>`,`<span>降水${w.pop}%</span>`,w.ws!=null?`<span>${windI(LV[windLv(w.ws)])}${dirName(w.wd)} ${w.ws.toFixed(0)}m/s</span>`:'',w.wave!=null?`<span>${waveI(LV[waveLv(w.wave)])}波${w.wave.toFixed(1)}m</span>`:''].filter(Boolean).join('')}</span>`:'予報範囲外';
     return`<div class="drow"><div class="d ${d.cls}">${d.md}<small>(${d.w}) ${c.td}</small></div><div class="g g${c.g}">${c.mark}</div><div><div>${wx}</div><p class="why">${c.why.join('・')||'特記なし'}</p></div></div>`}).join('');
   $('#out').innerHTML=`<h2><button class="mbtn" data-map="${r.id}">${r.name}<small style="font-size:14px;color:var(--mut);font-weight:500">${r.sub}</small><span class="z">地図</span></button></h2>
    <table class="ftab stack"><thead><tr><th>${mo}月の魚</th><th>釣り方</th><th>時期</th></tr></thead><tbody>${fm.map(f=>`<tr style="${fit(f.n)?'':'opacity:.4'}"><td>${ZUKAN[f.n]?`<button class="fb2" data-f="${f.n}" data-r="${r.id}"><b>${f.n}</b><span class="z">図鑑</span></button>`:`<b>${f.n}</b>`}${f.p.includes(mo)?' <span style="color:var(--acc);font-size:12px">旬</span>':''}</td><td>${f.how}</td><td>${f.m[0]}〜${f.m[f.m.length-1]}月</td></tr>`).join('')}</tbody></table>
@@ -716,9 +755,9 @@ function renderCtl(){
   if(st.view==='hot'){
     $('#ctl').innerHTML='<p class="hint">予報が出ている日の中から、◎のエリアだけを日付順に表示します。エリアをタップすると詳細へ。</p>';
   }else if(st.view==='date'){
-    const days=[...Array(14)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b></button>`}).join('');
+    const days=[...Array(14)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b><span class="ci" data-ci="${s}">${chipIcons(s)}</span></button>`}).join('');
     const prev=$('#ctl .days');const keep=prev?prev.scrollLeft:null;
-    $('#ctl').innerHTML=`<div class="days">${days}</div><div class="row" style="margin-top:8px"><label for="dt" style="font-size:14px">日付を指定</label><input type="date" id="dt" min="${TODAY}" max="${add(TODAY,90)}" value="${st.date}"></div>`;
+    $('#ctl').innerHTML=`<div class="days">${days}</div><p class="cleg">${wIcon('晴れ',14)}表示中のエリアで多い天気　${windI('currentColor',12)}${waveI('currentColor',12)}風・波の予報あり（薄い＝データなし）</p><div class="row" style="margin-top:8px"><label for="dt" style="font-size:14px">日付を指定</label><input type="date" id="dt" min="${TODAY}" max="${add(TODAY,90)}" value="${st.date}"></div>`;
     /* 選んだ日付が見える位置にスクロールを保つ */
     {const dz=$('#ctl .days'),sel=dz.querySelector('[aria-pressed=true]');
      if(keep!==null)dz.scrollLeft=keep;
