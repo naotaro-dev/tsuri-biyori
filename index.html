@@ -88,6 +88,16 @@ h2{font-size:22px;margin:4px 0 8px}
 .shb{position:absolute;inset:0;background:rgba(5,20,26,.55)}
 .shp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:720px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .shx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#10232b;font-size:24px;line-height:1;cursor:pointer;z-index:2}
+.tl{margin:2px 0 8px}.tl.mut{font-size:13px;color:var(--mut)}
+.tbtn{font:inherit;font-size:14px;line-height:1.8;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-align:left;min-height:36px}
+.tk{font-size:11px;font-weight:700;color:#fff;background:#3d97cf;border-radius:6px;padding:1px 6px}
+.hot{font-weight:700;color:var(--ok);white-space:nowrap}.hot.h1{color:var(--acc)}
+.tbtn .z{font-size:11px;color:#fff;background:var(--sea);border-radius:8px;padding:1px 6px;font-weight:700}
+.tchart{color:var(--ink)}.tsvg{width:100%;height:auto;display:block}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.wins{list-style:none;padding:0;margin:0}.wins li{padding:6px 0;border-bottom:1px solid var(--line)}.wins b{margin-right:10px}
+.tnav{display:flex;gap:8px;margin-top:12px}
+.chip2{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}.chip2:disabled{opacity:.35;cursor:default}
 .mbtn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-height:32px}
 .mbtn .z{font-size:11px;color:#fff;background:var(--acc);border-radius:8px;padding:1px 6px;font-weight:700;align-self:center}
 .shh.map{background:linear-gradient(180deg,#6cc0ea 0%,#3d97cf 60%,#2f86bf 100%)}
@@ -392,6 +402,7 @@ function openZ(name,rid){
 function closeZ(){$('#sheet').hidden=true;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){openZ(b.dataset.f,b.dataset.r);return}
   const m=e.target.closest('[data-map]');if(m){openMap(m.dataset.map);return}
+  const td=e.target.closest('[data-tide]');if(td&&!td.disabled){openTide(td.dataset.tide,td.dataset.day);return}
   const g=e.target.closest('[data-go]');if(g){closeZ();st.view='reg';st.reg=g.dataset.go;save();render();scrollTo(0,0);return}
   if(e.target.closest('[data-x]'))closeZ()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeZ()});
@@ -437,7 +448,7 @@ function openMap(rid){
   if(!lastFocus||$('#sheet').hidden)lastFocus=document.activeElement;$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.shp').scrollTop=0;$('#shX').focus();
 }
 const REGIONS=[
- {id:'rumoi',name:'留萌',sub:'留萌港・礼受・小平',sea:'日本海',lat:43.94,lon:141.63,off:90,
+ {id:'rumoi',tide:'B2',name:'留萌',sub:'留萌港・礼受・小平',sea:'日本海',lat:43.94,lon:141.63,off:90,
   fish:[
    {n:'ニシン',m:[12,1,2,3,4],p:[3,4],how:'サビキ（撒き餌）',jig:1},
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12],how:'港内サビキ',jig:1},
@@ -447,7 +458,7 @@ const REGIONS=[
    {n:'サクラマス',m:[3,4,5],p:[4],how:'ジグ・スプーン'},
    {n:'サケ',m:[8,9,10,11],p:[9,10],how:'ウキルアー（河口規制に注意）'}],
   snap:{'2026-12-02':[3,3,40,'くもり'],'2026-12-03':[2,-1,80,'雪'],'2026-12-04':[0,-1,70,'雪'],'2026-12-05':[1,-3,60,'雪'],'2026-12-06':[2,-4,30,'くもり'],'2026-12-07':[3,-3,40,'くもり'],'2026-12-08':[2,-3,60,'雪'],'2026-12-09':[2,-4,40,'くもり']}},
- {id:'mashike',name:'雄冬・増毛',sub:'増毛港・別苅・雄冬',sea:'日本海',lat:43.85,lon:141.52,off:110,
+ {id:'mashike',tide:'B2',name:'雄冬・増毛',sub:'増毛港・別苅・雄冬',sea:'日本海',lat:43.85,lon:141.52,off:110,
   fish:[
    {n:'ホッケ',m:[4,5,6,10,11,12],p:[5,11],how:'ジグサビキ／ウキ釣り',jig:1},
    {n:'ソイ類',m:[1,2,3,4,5,6,7,8,9,10,11,12],p:[5,6,10],how:'ワーム・夕まずめ〜夜'},
@@ -457,7 +468,7 @@ const REGIONS=[
    {n:'カレイ',m:[4,5,6],p:[5],how:'投げ釣り'},
    {n:'ブリ',m:[8,9,10],p:[9],how:'ショアジギング',jig:1}],
   snap:{'2026-12-02':[3,2,40,'くもり'],'2026-12-03':[2,0,90,'雪'],'2026-12-04':[1,-1,70,'雪'],'2026-12-05':[1,-1,60,'雪'],'2026-12-06':[4,-3,30,'くもり'],'2026-12-07':[4,-1,40,'くもり'],'2026-12-08':[3,-1,60,'雪'],'2026-12-09':[2,-3,40,'くもり']}},
- {id:'hama',name:'浜益',sub:'浜益漁港・群別・幌',sea:'日本海',lat:43.6,lon:141.38,off:90,
+ {id:'hama',tide:'IK',name:'浜益',sub:'浜益漁港・群別・幌',sea:'日本海',lat:43.6,lon:141.38,off:90,
   fish:[
    {n:'サケ',m:[8,9,10,11],p:[9,10],how:'ウキルアー・ルアー（河口規制に注意）'},
    {n:'カレイ',m:[4,5,6,10,11],p:[5,6],how:'投げ釣り'},
@@ -466,7 +477,7 @@ const REGIONS=[
    {n:'ホッケ',m:[4,5,6,10,11],p:[5],how:'ジグサビキ',jig:1},
    {n:'ヒラメ',m:[6,7,8,9],p:[7],how:'サーフのルアー'}],
   snap:{'2026-12-02':[4,2,40,'くもり'],'2026-12-03':[2,0,90,'雪'],'2026-12-04':[1,-1,60,'雪'],'2026-12-05':[2,-1,60,'雪'],'2026-12-06':[3,-5,30,'くもり'],'2026-12-07':[3,-3,40,'くもり'],'2026-12-08':[3,-3,60,'雪'],'2026-12-09':[1,-5,40,'くもり']}},
- {id:'atsu',name:'厚田',sub:'厚田漁港・望来・嶺泊',sea:'日本海',lat:43.4,lon:141.43,off:90,
+ {id:'atsu',tide:'IK',name:'厚田',sub:'厚田漁港・望来・嶺泊',sea:'日本海',lat:43.4,lon:141.43,off:90,
   fish:[
    {n:'ニシン',m:[12,1,2,3,4],p:[2,3],how:'サビキ（撒き餌）',jig:1},
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12],how:'港内サビキ',jig:1},
@@ -476,7 +487,7 @@ const REGIONS=[
    {n:'サケ',m:[8,9,10,11],p:[9,10],how:'サーフのウキルアー'},
    {n:'ホッケ',m:[4,5,6,10,11,12],p:[5],how:'ジグサビキ',jig:1}],
   snap:{'2026-12-02':[4,1,40,'くもり'],'2026-12-03':[2,-1,90,'雪'],'2026-12-04':[1,-2,70,'雪'],'2026-12-05':[3,-2,40,'くもり'],'2026-12-06':[3,-4,30,'くもり'],'2026-12-07':[3,-3,40,'くもり'],'2026-12-08':[2,-3,60,'雪'],'2026-12-09':[1,-5,40,'くもり']}},
- {id:'otaru',name:'小樽',sub:'小樽港・祝津・塩谷・忍路',sea:'日本海',lat:43.19,lon:141.0,off:180,
+ {id:'otaru',tide:'B3',name:'小樽',sub:'小樽港・祝津・塩谷・忍路',sea:'日本海',lat:43.19,lon:141.0,off:180,
   fish:[
    {n:'マメイカ',m:[10,11,12],p:[11],how:'エギ・スッテ（夜〜朝）'},
    {n:'ニシン',m:[12,1,2,3,4],p:[2,3],how:'サビキ（撒き餌）',jig:1},
@@ -487,7 +498,7 @@ const REGIONS=[
    {n:'カレイ',m:[4,5,6,10,11],p:[5],how:'投げ釣り'},
    {n:'サクラマス',m:[2,3,4,5],p:[3,4],how:'ジグ・スプーン'}],
   snap:{'2026-12-02':[4,1,40,'晴れ時々くもり'],'2026-12-03':[1,0,80,'雪'],'2026-12-04':[0,-1,70,'雪'],'2026-12-05':[2,-1,40,'くもり'],'2026-12-06':[2,-3,30,'くもり'],'2026-12-07':[3,-1,40,'くもり'],'2026-12-08':[2,-2,60,'雪'],'2026-12-09':[1,-2,40,'くもり']}},
- {id:'yoichi',name:'余市',sub:'余市港・沖村・豊浜',sea:'日本海',lat:43.19,lon:140.78,off:180,
+ {id:'yoichi',tide:'Z8',name:'余市',sub:'余市港・沖村・豊浜',sea:'日本海',lat:43.19,lon:140.78,off:180,
   fish:[
    {n:'ホッケ',m:[4,5,6,10,11,12],p:[5,11],how:'ジグサビキ／ウキ釣り',jig:1},
    {n:'マメイカ',m:[10,11,12],p:[11],how:'エギ・スッテ（夜〜朝）'},
@@ -497,7 +508,7 @@ const REGIONS=[
    {n:'サクラマス',m:[2,3,4,5],p:[3,4],how:'ジグ・スプーン'},
    {n:'ブリ',m:[7,8,9,10],p:[8,9],how:'ショアジギング',jig:1}],
   snap:{'2026-12-02':[4,-1,20,'晴れ'],'2026-12-03':[1,-2,80,'雪'],'2026-12-04':[0,-3,70,'雪'],'2026-12-05':[2,-1,40,'くもり'],'2026-12-06':[3,-4,30,'くもり'],'2026-12-07':[3,-2,40,'くもり'],'2026-12-08':[3,-3,60,'雪'],'2026-12-09':[1,-4,40,'くもり']}},
- {id:'shako',name:'積丹',sub:'美国・入舸・余別・古平',sea:'日本海',lat:43.33,lon:140.45,off:120,
+ {id:'shako',tide:'Z8',name:'積丹',sub:'美国・入舸・余別・古平',sea:'日本海',lat:43.33,lon:140.45,off:120,
   fish:[
    {n:'ホッケ',m:[4,5,6,9,10,11,12],p:[5,10,11,12],how:'ジグサビキ／ウキ釣り（撒き餌）',jig:1},
    {n:'ソイ類',m:[1,2,3,4,5,6,7,8,9,10,11,12],p:[5,6,10,11],how:'ワーム・夕まずめ〜夜'},
@@ -507,7 +518,7 @@ const REGIONS=[
    {n:'ブリ',m:[7,8,9,10],p:[8,9],how:'ショアジギング',jig:1},
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12],how:'港内サビキ',jig:1}],
   snap:{'2026-12-02':[3,-1,20,'晴れ'],'2026-12-03':[1,-2,90,'雪'],'2026-12-04':[0,-2,70,'雪'],'2026-12-05':[1,-2,60,'雪'],'2026-12-06':[3,-5,30,'くもり'],'2026-12-07':[3,-3,40,'くもり'],'2026-12-08':[2,-3,60,'雪'],'2026-12-09':[0,-5,40,'くもり']}},
- {id:'kamoe',name:'神恵内・泊',sub:'神恵内港・珊内・泊・茅沼',sea:'日本海',lat:43.1,lon:140.45,off:90,
+ {id:'kamoe',tide:'B5',name:'神恵内・泊',sub:'神恵内港・珊内・泊・茅沼',sea:'日本海',lat:43.1,lon:140.45,off:90,
   fish:[
    {n:'ホッケ',m:[4,5,6,9,10,11,12],p:[5,10,11],how:'ジグサビキ／ウキ釣り（撒き餌）',jig:1},
    {n:'ソイ類',m:[1,2,3,4,5,6,7,8,9,10,11,12],p:[5,6,10,11],how:'ワーム・夕まずめ〜夜'},
@@ -516,7 +527,7 @@ const REGIONS=[
    {n:'ブリ',m:[7,8,9,10],p:[8,9],how:'ショアジギング',jig:1},
    {n:'ニシン',m:[12,1,2,3],p:[2],how:'サビキ（撒き餌）',jig:1}],
   snap:{'2026-12-02':[4,2,40,'くもり'],'2026-12-03':[2,0,80,'雪'],'2026-12-04':[1,-2,60,'雪'],'2026-12-05':[2,1,40,'くもり'],'2026-12-06':[5,-1,30,'くもり'],'2026-12-07':[5,0,40,'くもり'],'2026-12-08':[4,0,60,'雪'],'2026-12-09':[1,-2,40,'くもり']}},
- {id:'muro',name:'室蘭',sub:'追直・チャラツナイ・崎守・絵鞆',sea:'太平洋',lat:42.32,lon:140.97,off:330,
+ {id:'muro',tide:'A8',name:'室蘭',sub:'追直・チャラツナイ・崎守・絵鞆',sea:'太平洋',lat:42.32,lon:140.97,off:330,
   fish:[
    {n:'ホッケ',m:[4,5,6,10,11,12],p:[5,11],how:'ジグサビキ／ウキ釣り',jig:1},
    {n:'サバ・イワシ',m:[7,8,9,10],p:[9],how:'ジグサビキ',jig:1},
@@ -526,7 +537,7 @@ const REGIONS=[
    {n:'サクラマス',m:[2,3,4],p:[3],how:'ジグ・スプーン'},
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12],how:'港内サビキ',jig:1}],
   snap:{'2026-12-02':[4,2,30,'晴れ'],'2026-12-03':[6,0,80,'みぞれ'],'2026-12-04':[2,-1,70,'雪'],'2026-12-05':[4,1,40,'くもり'],'2026-12-06':[6,0,40,'くもり'],'2026-12-07':[6,2,40,'くもり'],'2026-12-08':[5,2,60,'雪'],'2026-12-09':[3,0,40,'くもり']}},
- {id:'nobori',name:'登別',sub:'登別漁港・富浦・虎杖浜',sea:'太平洋',lat:42.42,lon:141.1,off:340,
+ {id:'nobori',tide:'A8',name:'登別',sub:'登別漁港・富浦・虎杖浜',sea:'太平洋',lat:42.42,lon:141.1,off:340,
   fish:[
    {n:'カレイ',m:[3,4,5,6,10,11,12],p:[4,5,11],how:'投げ釣り'},
    {n:'ソイ・アブラコ',m:[4,5,6,7,8,9,10,11,12],p:[5,6,10],how:'ワーム・ブラクリ'},
@@ -535,7 +546,7 @@ const REGIONS=[
    {n:'サクラマス',m:[2,3,4,5],p:[3,4],how:'ジグ・スプーン'},
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12],how:'港内サビキ',jig:1}],
   snap:{'2026-12-02':[2,0,30,'晴れ'],'2026-12-03':[4,0,80,'みぞれ'],'2026-12-04':[0,-3,60,'雪'],'2026-12-05':[2,0,40,'くもり'],'2026-12-06':[4,-2,40,'くもり'],'2026-12-07':[4,0,40,'くもり'],'2026-12-08':[3,0,60,'雪'],'2026-12-09':[2,-3,40,'くもり']}},
- {id:'shira',name:'白老',sub:'白老港・社台・竹浦',sea:'太平洋',lat:42.55,lon:141.35,off:345,
+ {id:'shira',tide:'SO',name:'白老',sub:'白老港・社台・竹浦',sea:'太平洋',lat:42.55,lon:141.35,off:345,
   fish:[
    {n:'カレイ',m:[3,4,5,6,10,11,12],p:[4,5,11],how:'投げ釣り'},
    {n:'アメマス',m:[11,12,1,2,3,4,5],p:[3,4],how:'河口・サーフのルアー'},
@@ -544,7 +555,7 @@ const REGIONS=[
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12],how:'港内サビキ（撒き餌）',jig:1},
    {n:'ホッケ',m:[10,11,12,4,5],p:[],how:'ジグサビキ（群れが入る年のみ）',jig:1}],
   snap:{'2026-12-02':[5,0,30,'晴れ'],'2026-12-03':[4,-1,80,'みぞれ'],'2026-12-04':[1,-2,60,'雪'],'2026-12-05':[5,-2,40,'くもり'],'2026-12-06':[5,-3,40,'くもり'],'2026-12-07':[5,-1,40,'くもり'],'2026-12-08':[4,0,60,'雪'],'2026-12-09':[3,-2,40,'くもり']}},
- {id:'toma',name:'苫小牧・胆振東部',sub:'苫小牧西港・東港・勇払',sea:'太平洋',lat:42.6,lon:141.6,off:340,
+ {id:'toma',tide:'TM',name:'苫小牧・胆振東部',sub:'苫小牧西港・東港・勇払',sea:'太平洋',lat:42.6,lon:141.6,off:340,
   fish:[
    {n:'チカ',m:[10,11,12,1,2,3],p:[11,12,1],how:'港内サビキ（撒き餌）',jig:1},
    {n:'カレイ',m:[3,4,5,6,10,11,12],p:[4,5,11],how:'投げ釣り'},
@@ -554,7 +565,7 @@ const REGIONS=[
    {n:'サバ・イワシ',m:[7,8,9,10],p:[9],how:'ジグサビキ',jig:1},
    {n:'サケ',m:[8,9,10,11],p:[9,10],how:'ウキルアー・ルアー'}],
   snap:{'2026-12-02':[5,0,30,'晴れ時々くもり'],'2026-12-03':[3,-2,80,'雪'],'2026-12-04':[2,-3,60,'雪'],'2026-12-05':[5,-2,40,'くもり'],'2026-12-06':[4,-4,40,'くもり'],'2026-12-07':[4,-2,40,'くもり'],'2026-12-08':[3,-1,60,'雪'],'2026-12-09':[3,-3,40,'くもり']}},
- {id:'mukawa',name:'鵡川',sub:'鵡川漁港・汐見・鵡川河口',sea:'太平洋',lat:42.57,lon:141.92,off:10,
+ {id:'mukawa',tide:'C8',name:'鵡川',sub:'鵡川漁港・汐見・鵡川河口',sea:'太平洋',lat:42.57,lon:141.92,off:10,
   fish:[
    {n:'カレイ',m:[3,4,5,6,10,11,12],p:[4,5,11],how:'投げ釣り'},
    {n:'コマイ',m:[11,12,1,2,3],p:[12,1],how:'投げ釣り・朝まずめ'},
@@ -563,7 +574,7 @@ const REGIONS=[
    {n:'ソイ・アブラコ',m:[4,5,6,7,8,9,10,11],p:[5,6,10],how:'ワーム・ブラクリ'},
    {n:'サケ',m:[8,9,10,11],p:[9,10],how:'サーフのウキルアー（河口規制に注意）'}],
   snap:{'2026-12-02':[4,-2,30,'くもり'],'2026-12-03':[3,-3,80,'みぞれ'],'2026-12-04':[0,-4,70,'雪'],'2026-12-05':[3,-2,40,'くもり'],'2026-12-06':[5,-5,40,'くもり'],'2026-12-07':[4,-4,40,'くもり'],'2026-12-08':[3,-3,60,'雪'],'2026-12-09':[2,-5,40,'くもり']}},
- {id:'hida',name:'日高',sub:'門別・新冠・静内',sea:'太平洋',lat:42.45,lon:142.05,off:15,
+ {id:'hida',tide:'C8',name:'日高',sub:'門別・新冠・静内',sea:'太平洋',lat:42.45,lon:142.05,off:15,
   fish:[
    {n:'カレイ',m:[3,4,5,6,10,11,12],p:[4,5,11],how:'投げ釣り'},
    {n:'コマイ',m:[11,12,1,2,3],p:[12,1],how:'投げ釣り・朝まずめ'},
@@ -614,6 +625,84 @@ function wavNote(){
   let last=null;ms.forEach(x=>Object.entries(x.days).forEach(([k,w])=>{if(w.wave!=null&&(!last||k>last))last=k}));
   if(!last)return'波のデータが取得できませんでした';
   const n=add(last,1),d=dl(n);return`${d.md}（${d.w}）からは、波のデータがありません`;
+}
+/* ===== 潮位（気象庁「潮位表」）と時合い ===== */
+const STN={B2:'留萌',IK:'石狩新港',B3:'小樽',Z8:'忍路',B5:'岩内',A8:'室蘭',SO:'白老',TM:'苫小牧西',C8:'苫小牧東',A9:'浦河'};
+const TDATA={},TIDEP={};
+function loadTide(code){
+  if(TDATA[code])return Promise.resolve(TDATA[code]);
+  if(!TIDEP[code])TIDEP[code]=fetch('tide/'+code+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>TDATA[code]=j).catch(()=>TDATA[code]={none:1,days:{}});
+  return TIDEP[code];
+}
+/* 日の出・日の入り（NOAAの簡易式、日本時間の分） */
+function sunTimes(s,lat,lon){
+  const d=parse(s),N=Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1,g=2*Math.PI/365*(N-1),rad=Math.PI/180;
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(de))-Math.tan(lat*rad)*Math.tan(de))/rad;
+  return{rise:Math.round(720-4*(lon+ha)-eq+540),set:Math.round(720-4*(lon-ha)-eq+540)}}
+const hm=m=>`${Math.floor(m/60)}:${String(Math.round(m%60)).padStart(2,'0')}`;
+/* 1日の潮と時合いをまとめる */
+function tideDay(r,s){
+  const T=TDATA[r.tide];if(!T||T.none)return null;const t=T.days[s];if(!t)return null;
+  const nx=T.days[add(s,1)],H=[...t.h,nx?nx.h[0]:t.h[23]];
+  const rate=[...Array(24)].map((_,i)=>H[i+1]-H[i]),mx=Math.max(...rate.map(Math.abs))||1;
+  const range=Math.max(...t.h)-Math.min(...t.h),small=range<25;
+  const sun=sunTimes(s,r.lat,r.lon);
+  const sc=[...Array(24)].map((_,i)=>{const a=i*60,b=a+60,why=[];let p=0;
+    const mz=(c,n)=>{if(b>c-60&&a<c+60){p+=2;why.push(n)}};mz(sun.rise,'朝まずめ');mz(sun.set,'夕まずめ');
+    const rel=Math.abs(rate[i])/mx;if(rel>=.6){p+=small?.5:1;why.push(rate[i]>0?'上げ潮':'下げ潮')}
+    return{p,why}});
+  const win=[];let cur=null;
+  sc.forEach((x,i)=>{if(x.p>=2){if(cur&&cur.e===i&&cur.k===x.why.join('×')){cur.e=i+1;cur.p=Math.max(cur.p,x.p)}else{cur={s:i,e:i+1,p:x.p,k:x.why.join('×')};win.push(cur)}}else cur=null});
+  win.forEach(w=>{w.a=w.s*60;w.b=w.e*60;
+    [sun.rise,sun.set].forEach(c=>{if(w.b>c-60&&w.a<c+60){w.a=Math.max(w.a,c-60);w.b=Math.min(w.b,c+60)}})});
+  win.sort((a,b)=>b.p-a.p||a.s-b.s);
+  return{t,H,range,small,sun,win:win.slice(0,3).sort((a,b)=>a.s-b.s),stn:STN[r.tide]}}
+const r10=m=>Math.round(m/10)*10;
+const winTxt=w=>`${hm(r10(w.a))}〜${hm(r10(w.b))}ごろ`;
+function tideLine(r,s){
+  const T=TDATA[r.tide];if(!T)return'<p class="tl mut">潮位を読み込み中…</p>';
+  const x=tideDay(r,s);if(!x)return'';
+  const ev=[...x.t.hi.map(e=>['満',e]),...x.t.lo.map(e=>['干',e])].sort((a,b)=>a[1][0]<b[1][0]?-1:1).map(([k,e])=>`${k}${e[0].replace(/^0/,'')}`).join(' ');
+  const best=x.win.find(w=>w.p>=2.5)||x.win[0];
+  return`<p class="tl"><button class="tbtn" data-tide="${r.id}" data-day="${s}"><span class="tk">潮</span> ${ev}<br>${best?`<span class="hot ${best.p>=2.5?'h1':''}">時合い ${winTxt(best)}${best.p>=2.5?'（激アツ）':''}</span> `:''}<span class="z">潮グラフ</span></button></p>`;
+}
+function tideSVG(x){
+  const W=360,Hh=190,L=30,R=350,Tp=26,B=150,mn=Math.min(...x.H)-5,mxv=Math.max(...x.H)+5;
+  const X=h=>L+(R-L)*h/24,Y=v=>B-(B-Tp)*(v-mn)/(mxv-mn||1);
+  const pts=x.H.map((v,i)=>[X(i),Y(v)]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
+  const xr=X(x.sun.rise/60),xs=X(x.sun.set/60);
+  const mz=[x.sun.rise,x.sun.set].map(c=>`<rect x="${X((c-60)/60)}" y="${Tp-10}" width="${X(2)-X(0)}" height="${B-Tp+10}" fill="#ffc83d" opacity=".22"/>`).join('');
+  const hot=x.win.map(w=>`<rect x="${X(w.a/60)}" y="${Tp-10}" width="${X(w.b/60)-X(w.a/60)}" height="${B-Tp+10}" fill="${w.p>=2.5?'#e8502a':'#3b8fb8'}" opacity="${w.p>=2.5?.22:.14}"/>`).join('');
+  const evs=[...x.t.hi.map(e=>['満',e,'#1f5d7a']),...x.t.lo.map(e=>['干',e,'#8a4a3e'])].map(([k,e,c])=>{const[hh,mm]=e[0].split(':').map(Number),xx=X(hh+mm/60),yy=Y(e[1]);return`<circle cx="${xx}" cy="${yy}" r="4" fill="${c}"/><text x="${xx}" y="${k==='満'?yy-9:yy+17}" font-size="10" text-anchor="middle" fill="currentColor">${k} ${e[0].replace(/^0/,'')}</text>`}).join('');
+  return`<svg viewBox="0 0 ${W} ${Hh}" class="tsvg" role="img" aria-label="1日の潮位グラフ">
+   <rect x="${L}" y="${Tp-10}" width="${xr-L}" height="${B-Tp+10}" fill="#1f3a4a" opacity=".12"/><rect x="${xs}" y="${Tp-10}" width="${R-xs}" height="${B-Tp+10}" fill="#1f3a4a" opacity=".12"/>
+   ${mz}${hot}
+   <path d="${d} L${X(24)},${B} L${X(0)},${B}Z" fill="#3d97cf" opacity=".18"/><path d="${d}" fill="none" stroke="#2f86bf" stroke-width="2.5"/>
+   ${evs}
+   <line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="currentColor" opacity=".3"/>
+   ${[0,3,6,9,12,15,18,21,24].map(h=>`<text x="${X(h)}" y="${B+16}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${h}</text>`).join('')}
+   <text x="${R}" y="${B+30}" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">時</text>
+   <text x="${xr}" y="${Tp-14}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".75">日の出 ${hm(x.sun.rise)}</text><text x="${xs}" y="${Tp-14}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".75">日の入 ${hm(x.sun.set)}</text>
+  </svg>`}
+function openTide(rid,s){
+  const r=REGIONS.find(x=>x.id===rid);if(!r)return;
+  loadTide(r.tide).then(()=>{
+    const x=tideDay(r,s),d=dl(s),i=Math.round((parse(s)-parse(TODAY))/864e5);
+    const nav=`<div class="tnav"><button class="chip2" data-tide="${rid}" data-day="${add(s,-1)}" ${i<=0?'disabled':''}>‹ 前の日</button><button class="chip2" data-tide="${rid}" data-day="${add(s,1)}" ${i>=13?'disabled':''}>次の日 ›</button></div>`;
+    const body=!x?'<p class="empty">この日の潮位データがありません。</p>':`
+     <div class="tchart">${tideSVG(x)}</div>
+     <p class="leg"><span class="sw" style="background:#e8502a;opacity:.5"></span>激アツの時合い　<span class="sw" style="background:#3b8fb8;opacity:.4"></span>時合い　<span class="sw" style="background:#ffc83d;opacity:.6"></span>まずめ　<span class="sw" style="background:#1f3a4a;opacity:.25"></span>夜</p>
+     <h4>時合い（狙い目の時間）</h4>${x.win.length?`<ul class="wins">${x.win.map(w=>`<li><b class="${w.p>=2.5?'hot h1':'hot'}">${winTxt(w)}</b>${w.k}${w.p>=2.5?'（激アツ）':''}</li>`).join('')}</ul>`:'<p class="why">まずめと潮の動きが重なる時間はありません。</p>'}
+     ${x.small?`<p class="leg">この日は潮位差が${x.range}cmと小さめなので、潮の動きより、まずめや天気・波を優先して考えるのがおすすめです。</p>`:''}
+     <h4>満潮・干潮</h4><dl class="kv">${x.t.hi.map(e=>`<dt>満潮</dt><dd>${e[0].replace(/^0/,'')}（${e[1]}cm）</dd>`).join('')}${x.t.lo.map(e=>`<dt>干潮</dt><dd>${e[0].replace(/^0/,'')}（${e[1]}cm）</dd>`).join('')}<dt>日の出</dt><dd>${hm(x.sun.rise)}</dd><dt>日の入</dt><dd>${hm(x.sun.set)}</dd></dl>`;
+    $('#shC').innerHTML=`<div class="shh map"><h2 id="shT" style="margin-top:20px">${d.md}（${d.w}）の潮と時合い</h2><p class="al">${r.name}・潮位は${x?x.stn:STN[r.tide]}の値</p>${nav}</div>
+     <div class="shi">${body}
+     <p class="cau">出典：気象庁「潮位表」（天文潮位の予測値）。実際の潮位は、気圧や風によって数十cm変わることがあります。潮位は地点ごとの潮位表基準面からの高さです。日の出・日の入は計算による目安です。時合いは「まずめ」と「潮がよく動く時間」が重なるかで判定した目安です。</p></div>`;
+    if($('#sheet').hidden)lastFocus=document.activeElement;$('#sheet').hidden=false;document.body.style.overflow='hidden';$('.shp').scrollTop=0;$('#shX').focus();
+  });
 }
 const updateChips=()=>{const e=document.getElementById('cleg');if(e)e.textContent=wavNote()};
 const dl=s=>{const d=parse(s);return{md:(d.getMonth()+1)+'/'+d.getDate(),w:DOW[d.getDay()],cls:d.getDay()===6?'sat':d.getDay()===0?'sun':''}};
@@ -687,7 +776,7 @@ function card(r,s){
   const c=score(r,s);
   return`<div class="g g${c.g}">${c.mark}${c.fc?'':'<small>参考</small>'}</div><div>
    <h3><button class="mbtn" data-map="${r.id}">${r.name}<small>${r.sub}・${r.sea}</small><span class="z">地図</span></button></h3>
-   <p class="why">${c.td}${c.why.length?'・'+c.why.join('・'):''}</p>${wxHTML(c.w,r)}${fishHTML(c.fish,r.id)}</div>`;
+   <p class="why">${c.td}${c.why.length?'・'+c.why.join('・'):''}</p>${wxHTML(c.w,r)}${tideLine(r,s)}${fishHTML(c.fish,r.id)}</div>`;
 }
 function setMode(){
   updateChips();
@@ -706,7 +795,8 @@ function renderDate(){
     Promise.all(REGIONS.map(load)).then(()=>{
       if(st.view!=='date'||st.date!==s||!st.top)return;setMode();
       const hit=REGIONS.map(r=>({r,g:score(r,s).g})).filter(x=>x.g<=2).sort((a,b)=>a.g-b.g);
-      $('#out').innerHTML=(hit.length?hit.map(x=>`<article class="card">${card(x.r,s)}</article>`).join(''):'<p class="empty">この日は◎・○のエリアがありません。チェックを外すと△・×のエリアも見られます。</p>')+soon;
+      hit.forEach(x=>loadTide(x.r.tide).then(()=>{const el=document.querySelector(`.card[data-id="${x.r.id}"]`);if(el&&st.view==='date'&&st.date===s)el.innerHTML=card(x.r,s)}));
+      $('#out').innerHTML=(hit.length?hit.map(x=>`<article class="card" data-id="${x.r.id}">${card(x.r,s)}</article>`).join(''):'<p class="empty">この日は◎・○のエリアがありません。チェックを外すと△・×のエリアも見られます。</p>')+soon;
     });
     return;
   }
@@ -714,7 +804,7 @@ function renderDate(){
   io&&io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
     const r=REGIONS.find(x=>x.id===e.target.dataset.id);
-    load(r).then(()=>{if(st.view==='date'&&st.date===s)e.target.innerHTML=card(r,s);setMode()})}),{rootMargin:'200px'});
+    Promise.all([load(r),loadTide(r.tide)]).then(()=>{if(st.view==='date'&&st.date===s)e.target.innerHTML=card(r,s);setMode()})}),{rootMargin:'200px'});
   document.querySelectorAll('.card').forEach(c=>io.observe(c));
 }
 /* 地域ビュー：選んだ地域だけ取得 */
@@ -724,11 +814,12 @@ function renderReg(){
   const list=[...Array(14)].map((_,i)=>add(TODAY,i)).filter(s=>!st.top||score(r,s).g<=2);
   const rows=!list.length?'<p class="empty">この先14日で◎・○の日はありません。チェックを外すと全日程を見られます。</p>':list.map(s=>{const c=score(r,s),d=dl(s),w=c.w;
     const wx=w?`<span class="wx2">${[`<span>${wIcon(w.cond)}${w.cond}</span>`,`<span>降水${w.pop}%</span>`,w.ws!=null?`<span>${windI(LV[windLv(w.ws)])}${dirName(w.wd)} ${w.ws.toFixed(0)}m/s</span>`:'',w.wave!=null?`<span>${waveI(LV[waveLv(w.wave)])}波${w.wave.toFixed(1)}m</span>`:''].filter(Boolean).join('')}</span>`:'予報範囲外';
-    return`<div class="drow"><div class="d ${d.cls}">${d.md}<small>(${d.w}) ${c.td}</small></div><div class="g g${c.g}">${c.mark}</div><div><div>${wx}</div><p class="why">${c.why.join('・')||'特記なし'}</p></div></div>`}).join('');
+    return`<div class="drow"><div class="d ${d.cls}">${d.md}<small>(${d.w}) ${c.td}</small></div><div class="g g${c.g}">${c.mark}</div><div><div>${wx}</div><p class="why">${c.why.join('・')||'特記なし'}</p>${tideLine(r,s)}</div></div>`}).join('');
   $('#out').innerHTML=`<h2><button class="mbtn" data-map="${r.id}">${r.name}<small style="font-size:14px;color:var(--mut);font-weight:500">${r.sub}</small><span class="z">地図</span></button></h2>
    <table class="ftab stack"><thead><tr><th>${mo}月の魚</th><th>釣り方</th><th>時期</th></tr></thead><tbody>${fm.map(f=>`<tr style="${fit(f.n)?'':'opacity:.4'}"><td>${ZUKAN[f.n]?`<button class="fb2" data-f="${f.n}" data-r="${r.id}"><b>${f.n}</b><span class="z">図鑑</span></button>`:`<b>${f.n}</b>`}${f.p.includes(mo)?' <span style="color:var(--acc);font-size:12px">旬</span>':''}</td><td>${f.how}</td><td>${f.m[0]}〜${f.m[f.m.length-1]}月</td></tr>`).join('')}</tbody></table>
    <h2>この先14日の狙い目</h2>${rows}`;
   if(!WX[r.id])load(r).then(()=>{if(st.view==='reg'&&st.reg===r.id)renderReg();setMode()});
+  if(!TDATA[r.tide])loadTide(r.tide).then(()=>{if(st.view==='reg'&&st.reg===r.id)renderReg()});
 }
 
 /* 激アツ一覧：予報が出ている日から◎のエリアだけを日付順に */
