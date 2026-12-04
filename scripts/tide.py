@@ -6,6 +6,7 @@ import json, os, sys, urllib.request, datetime
 STATIONS = {  # 地点記号: 地点名
     'B2': '留萌', 'IK': '石狩新港', 'B3': '小樽', 'Z8': '忍路', 'B5': '岩内',
     'A8': '室蘭', 'SO': '白老', 'TM': '苫小牧西', 'C8': '苫小牧東', 'A9': '浦河',
+    'B6': '寿都', 'SE': '瀬棚', 'A3': '森',
 }
 HOSTS = ['https://www.data.jma.go.jp', 'https://ds.data.jma.go.jp']
 JST = datetime.timezone(datetime.timedelta(hours=9))
