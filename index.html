@@ -88,10 +88,14 @@ h2{font-size:22px;margin:4px 0 8px}
 .shb{position:absolute;inset:0;background:rgba(5,20,26,.55)}
 .shp{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:720px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .shx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#10232b;font-size:24px;line-height:1;cursor:pointer;z-index:2}
+.nw{white-space:nowrap}
+.z,.tk,.t,.fb,.fb2 b,.sz b,.wins b{white-space:nowrap}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 14px}
+.hot{white-space:normal}
 .tl{margin:2px 0 8px}.tl.mut{font-size:13px;color:var(--mut)}
 .tbtn{font:inherit;font-size:14px;line-height:1.8;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-align:left;min-height:36px}
 .tk{font-size:11px;font-weight:700;color:#fff;background:#3d97cf;border-radius:6px;padding:1px 6px}
-.hot{font-weight:700;color:var(--ok);white-space:nowrap}.hot.h1{color:var(--acc)}
+.hot{font-weight:700;color:var(--ok)}.hot.h1{color:var(--acc)}
 .tbtn .z{font-size:11px;color:#fff;background:var(--sea);border-radius:8px;padding:1px 6px;font-weight:700}
 .tchart{color:var(--ink)}.tsvg{width:100%;height:auto;display:block}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
@@ -650,13 +654,14 @@ function tideDay(r,s){
   const range=Math.max(...t.h)-Math.min(...t.h),small=range<25;
   const sun=sunTimes(s,r.lat,r.lon);
   const sc=[...Array(24)].map((_,i)=>{const a=i*60,b=a+60,why=[];let p=0;
-    const mz=(c,n)=>{if(b>c-60&&a<c+60){p+=2;why.push(n)}};mz(sun.rise,'朝まずめ');mz(sun.set,'夕まずめ');
+    const mz=(c,n)=>{if(Math.min(b,c+60)-Math.max(a,c-60)>=30){p+=2;why.push(n)}};mz(sun.rise,'朝まずめ');mz(sun.set,'夕まずめ');
     const rel=Math.abs(rate[i])/mx;if(rel>=.6){p+=small?.5:1;why.push(rate[i]>0?'上げ潮':'下げ潮')}
     return{p,why}});
   const win=[];let cur=null;
   sc.forEach((x,i)=>{if(x.p>=2){if(cur&&cur.e===i&&cur.k===x.why.join('×')){cur.e=i+1;cur.p=Math.max(cur.p,x.p)}else{cur={s:i,e:i+1,p:x.p,k:x.why.join('×')};win.push(cur)}}else cur=null});
   win.forEach(w=>{w.a=w.s*60;w.b=w.e*60;
     [sun.rise,sun.set].forEach(c=>{if(w.b>c-60&&w.a<c+60){w.a=Math.max(w.a,c-60);w.b=Math.min(w.b,c+60)}})});
+  for(let k=win.length-1;k>=0;k--)if(win[k].b-win[k].a<30)win.splice(k,1);
   win.sort((a,b)=>b.p-a.p||a.s-b.s);
   return{t,H,range,small,sun,win:win.slice(0,3).sort((a,b)=>a.s-b.s),stn:STN[r.tide]}}
 const r10=m=>Math.round(m/10)*10;
@@ -664,9 +669,9 @@ const winTxt=w=>`${hm(r10(w.a))}〜${hm(r10(w.b))}ごろ`;
 function tideLine(r,s){
   const T=TDATA[r.tide];if(!T)return'<p class="tl mut">潮位を読み込み中…</p>';
   const x=tideDay(r,s);if(!x)return'';
-  const ev=[...x.t.hi.map(e=>['満',e]),...x.t.lo.map(e=>['干',e])].sort((a,b)=>a[1][0]<b[1][0]?-1:1).map(([k,e])=>`${k}${e[0].replace(/^0/,'')}`).join(' ');
+  const ev=[...x.t.hi.map(e=>['満',e]),...x.t.lo.map(e=>['干',e])].sort((a,b)=>a[1][0]<b[1][0]?-1:1).map(([k,e])=>`<span class="nw">${k}${e[0].replace(/^0/,'')}</span>`).join(' ');
   const best=x.win.find(w=>w.p>=2.5)||x.win[0];
-  return`<p class="tl"><button class="tbtn" data-tide="${r.id}" data-day="${s}"><span class="tk">潮</span> ${ev}<br>${best?`<span class="hot ${best.p>=2.5?'h1':''}">時合い ${winTxt(best)}${best.p>=2.5?'（激アツ）':''}</span> `:''}<span class="z">潮グラフ</span></button></p>`;
+  return`<p class="tl"><button class="tbtn" data-tide="${r.id}" data-day="${s}"><span class="tk">潮</span> ${ev}<br>${best?`<span class="hot ${best.p>=2.5?'h1':''}"><span class="nw">時合い</span> <span class="nw">${winTxt(best)}</span>${best.p>=2.5?'<span class="nw">（激アツ）</span>':''}</span> `:''}<span class="z">潮グラフ</span></button></p>`;
 }
 function tideSVG(x){
   const W=360,Hh=190,L=30,R=350,Tp=26,B=150,mn=Math.min(...x.H)-5,mxv=Math.max(...x.H)+5;
@@ -694,7 +699,7 @@ function openTide(rid,s){
     const nav=`<div class="tnav"><button class="chip2" data-tide="${rid}" data-day="${add(s,-1)}" ${i<=0?'disabled':''}>‹ 前の日</button><button class="chip2" data-tide="${rid}" data-day="${add(s,1)}" ${i>=13?'disabled':''}>次の日 ›</button></div>`;
     const body=!x?'<p class="empty">この日の潮位データがありません。</p>':`
      <div class="tchart">${tideSVG(x)}</div>
-     <p class="leg"><span class="sw" style="background:#e8502a;opacity:.5"></span>激アツの時合い　<span class="sw" style="background:#3b8fb8;opacity:.4"></span>時合い　<span class="sw" style="background:#ffc83d;opacity:.6"></span>まずめ　<span class="sw" style="background:#1f3a4a;opacity:.25"></span>夜</p>
+     <p class="leg lg2"><span class="nw"><span class="sw" style="background:#e8502a;opacity:.5"></span>激アツの時合い</span><span class="nw"><span class="sw" style="background:#3b8fb8;opacity:.4"></span>時合い</span><span class="nw"><span class="sw" style="background:#ffc83d;opacity:.6"></span>まずめ</span><span class="nw"><span class="sw" style="background:#1f3a4a;opacity:.25"></span>夜</span></p>
      <h4>時合い（狙い目の時間）</h4>${x.win.length?`<ul class="wins">${x.win.map(w=>`<li><b class="${w.p>=2.5?'hot h1':'hot'}">${winTxt(w)}</b>${w.k}${w.p>=2.5?'（激アツ）':''}</li>`).join('')}</ul>`:'<p class="why">まずめと潮の動きが重なる時間はありません。</p>'}
      ${x.small?`<p class="leg">この日は潮位差が${x.range}cmと小さめなので、潮の動きより、まずめや天気・波を優先して考えるのがおすすめです。</p>`:''}
      <h4>満潮・干潮</h4><dl class="kv">${x.t.hi.map(e=>`<dt>満潮</dt><dd>${e[0].replace(/^0/,'')}（${e[1]}cm）</dd>`).join('')}${x.t.lo.map(e=>`<dt>干潮</dt><dd>${e[0].replace(/^0/,'')}（${e[1]}cm）</dd>`).join('')}<dt>日の出</dt><dd>${hm(x.sun.rise)}</dd><dt>日の入</dt><dd>${hm(x.sun.set)}</dd></dl>`;
