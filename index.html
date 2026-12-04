@@ -160,9 +160,8 @@ h2{font-size:22px;margin:4px 0 8px}
   <div id="ctl"></div>
   <label class="tog"><input type="checkbox" id="top"> <span id="topL">その日に釣れる可能性が高い地域に絞る</span></label>
   <details class="flt" id="flt"><summary><span class="fs">絞り込み</span><span id="fsum"></span></summary>
-   <div class="meth"><p class="ml">地方で絞る<span>（複数選べます）</span></p><div class="row" id="area"></div></div>
-   <div class="meth"><p class="ml">釣り方で絞る<span>（複数選べます）</span></p><div class="row" id="meth"></div></div>
    <div class="meth"><p class="ml" id="fishL">魚で絞る</p><div class="row" id="fishf"></div></div>
+   <div class="meth"><p class="ml">釣り方で絞る<span>（複数選べます）</span></p><div class="row" id="meth"></div></div>
   </details>
 </header>
 <main class="band">
@@ -781,7 +780,7 @@ const fit=n=>{if(st.fish.length&&!fnames(n).some(x=>st.fish.includes(x)))return 
   return st.meth.some(k=>METH.find(m=>m.k===k).r.some(x=>z.rigs.includes(x)))};
 const AREAS=[{k:'jsea',n:'日本海（道央）'},{k:'iburi',n:'太平洋（胆振）'},{k:'hidaka',n:'日高'},{k:'donan',n:'道南'}];
 if(!Array.isArray(st.area))st.area=[];st.area=st.area.filter(k=>AREAS.some(a=>a.k===k));
-const inArea=r=>!st.area.length||st.area.includes(r.grp);
+st.area=[];const inArea=()=>true;
 const VIS=()=>REGIONS.filter(inArea);
 const save=()=>{try{localStorage.setItem('tsuri',JSON.stringify(st))}catch(e){}};
 
@@ -924,10 +923,9 @@ function renderCtl(){
 function render(){
   $('#tDate').setAttribute('aria-pressed',st.view==='date');$('#tReg').setAttribute('aria-pressed',st.view==='reg');$('#tHot').setAttribute('aria-pressed',st.view==='hot');
   $('#top').checked=st.top;
-  $('#area').innerHTML=AREAS.map(a=>`<button class="chip" data-ak="${a.k}" aria-pressed="${st.area.includes(a.k)}">${a.n}</button>`).join('')+(st.area.length?'<button class="chip clr" data-ak="">解除</button>':'');
-  {const sm=[...AREAS.filter(a=>st.area.includes(a.k)).map(a=>a.n),...METH.filter(m=>st.meth.includes(m.k)).map(m=>m.n)];
+  {const sm=[...METH.filter(m=>st.meth.includes(m.k)).map(m=>m.n)];
    sm.push(...st.fish);
-   $('#fsum').textContent=sm.length?sm.join('・'):'すべての地方・釣り方・魚';$('#flt').open=st.fopen;}
+   $('#fsum').textContent=sm.length?sm.join('・'):'すべての釣り方・魚';$('#flt').open=st.fopen;}
   {const ch=fishChoices(),ms=fishMonths(),out=st.fish.filter(n=>!ch.includes(n));
    $('#fishL').innerHTML=`魚で絞る<span>（${ms.join('・')}月に狙える魚）</span>`;
    $('#fishf').innerHTML=[...ch.map(n=>`<button class="chip" data-fk="${n}" aria-pressed="${st.fish.includes(n)}">${n}</button>`),
@@ -940,8 +938,6 @@ function render(){
 $('#tDate').onclick=()=>{st.view='date';save();render()};
 $('#tReg').onclick=()=>{st.view='reg';save();render()};
 $('#tHot').onclick=()=>{st.view='hot';save();render()};
-$('#area').onclick=e=>{const b=e.target.closest('[data-ak]');if(!b)return;const k=b.dataset.ak;
-  st.area=!k?[]:st.area.includes(k)?st.area.filter(x=>x!==k):[...st.area,k];save();render()};
 $('#fishf').onclick=e=>{const b=e.target.closest('[data-fk]');if(!b)return;const k=b.dataset.fk;
   st.fish=!k?[]:st.fish.includes(k)?st.fish.filter(x=>x!==k):[...st.fish,k];save();render()};
 $('#flt').addEventListener('toggle',()=>{st.fopen=$('#flt').open;save()});
