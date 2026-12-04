@@ -98,6 +98,14 @@ h2{font-size:22px;margin:4px 0 8px}
 .z,.tk,.t,.fb,.fb2 b,.sz b,.wins b{white-space:nowrap}
 .lg2{display:flex;flex-wrap:wrap;gap:4px 14px}
 .hot{white-space:normal}
+.shn{font-size:10px;font-weight:700;color:#fff;background:var(--acc);border-radius:6px;padding:0 5px;margin-left:5px;white-space:nowrap}
+.scard{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.sart{background:linear-gradient(180deg,#6cc0ea,#2f86bf);border-radius:12px;aspect-ratio:2/1.15;display:flex;align-items:center}.sart svg{width:100%;height:auto;display:block}
+.scard h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:22px}.scard .fb{padding:0;min-height:28px}
+.sreg,.sbest{margin:4px 0;font-size:14px}.lb{font-size:12px;color:var(--mut);margin-right:8px;white-space:nowrap}
+.sbest b{font-size:18px}.sbest .g1{color:var(--acc)}.sbest .g2{color:var(--ok)}.mut{color:var(--mut)}
+.sgo{margin-top:10px;min-height:44px;font-size:14px}
+@media(max-width:600px){.scard{grid-template-columns:minmax(0,1fr)}.sart{max-width:280px}}
 .tl{margin:2px 0 8px}.tl.mut{font-size:13px;color:var(--mut)}
 .tbtn{font:inherit;font-size:14px;line-height:1.8;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-align:left;min-height:36px}
 .tk{font-size:11px;font-weight:700;color:#fff;background:#3d97cf;border-radius:6px;padding:1px 6px}
@@ -155,6 +163,7 @@ h2{font-size:22px;margin:4px 0 8px}
     <button id="tDate" aria-pressed="true">日付で比べる</button>
     <button id="tReg" aria-pressed="false">地域で見る</button>
     <button id="tHot" aria-pressed="false">激アツ一覧</button>
+    <button id="tShun" aria-pressed="false">今月の旬</button>
   </div>
   <hr class="sep">
   <div id="ctl"></div>
@@ -416,6 +425,7 @@ function closeZ(){$('#sheet').hidden=true;document.body.style.overflow='';lastFo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){openZ(b.dataset.f,b.dataset.r);return}
   const m=e.target.closest('[data-map]');if(m){openMap(m.dataset.map);return}
   const td=e.target.closest('[data-tide]');if(td&&!td.disabled){openTide(td.dataset.tide,td.dataset.day);return}
+  const sg=e.target.closest('[data-shun]');if(sg){st.fish=[sg.dataset.shun];st.view='date';st.date=sg.dataset.day;st.top=true;save();render();scrollTo(0,0);return}
   const g=e.target.closest('[data-go]');if(g){closeZ();st.view='reg';st.reg=g.dataset.go;save();render();scrollTo(0,0);return}
   if(e.target.closest('[data-x]'))closeZ()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeZ()});
@@ -775,7 +785,9 @@ function fishMonths(){if(st.view==='date')return[parse(st.date).getMonth()+1];
   return[...new Set([...Array(14)].map((_,i)=>parse(add(TODAY,i)).getMonth()+1))]}
 function fishChoices(){const ms=fishMonths(),set=new Set();
   VIS().forEach(r=>r.fish.forEach(f=>{if(f.m.some(m=>ms.includes(m)))fnames(f.n).forEach(x=>set.add(x))}));
-  return[...set]}
+  const pk=shunSet(ms);return[...set].sort((a,b)=>pk.has(b)-pk.has(a))}
+/* その月（複数可）が旬の魚 */
+function shunSet(ms){const s=new Set();VIS().forEach(r=>r.fish.forEach(f=>{if(f.p.some(m=>ms.includes(m)))fnames(f.n).forEach(x=>s.add(x))}));return s}
 const fit=n=>{if(st.fish.length&&!fnames(n).some(x=>st.fish.includes(x)))return false;if(!st.meth.length)return true;const z=ZUKAN[n];if(!z)return false;
   return st.meth.some(k=>METH.find(m=>m.k===k).r.some(x=>z.rigs.includes(x)))};
 const AREAS=[{k:'jsea',n:'日本海（道央）'},{k:'iburi',n:'太平洋（胆振）'},{k:'hidaka',n:'日高'},{k:'donan',n:'道南'}];
@@ -900,8 +912,31 @@ function renderHot(){
     $('#out').querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{st.view='reg';st.reg=b.dataset.r;save();render();scrollTo(0,0)});
   });
 }
+/* 今月の旬：魚から探す入口 */
+function renderShun(){
+  const mo=parse(TODAY).getMonth()+1,pk=shunSet([mo]);
+  const rOf=n=>VIS().filter(r=>r.fish.some(f=>fnames(f.n).includes(n)&&f.p.includes(mo)));
+  const names=[...pk].filter(n=>ZUKAN[n]);
+  const other=[...new Set(VIS().flatMap(r=>r.fish.filter(f=>f.m.includes(mo)).flatMap(f=>fnames(f.n))))].filter(n=>!pk.has(n)&&ZUKAN[n]);
+  const best=n=>{const sv=[st.fish,st.meth];st.fish=[n];st.meth=[];let b=null;
+    for(let i=0;i<14;i++){const s=add(TODAY,i);rOf(n).forEach(r=>{const c=score(r,s);if(c.fc&&c.g<=2&&(!b||c.g<b.g))b={s,r,g:c.g,mark:c.mark}})}
+    [st.fish,st.meth]=sv;return b};
+  const cardH=n=>{const z=ZUKAN[n],rs=rOf(n),b=best(n),sz=SIZE[n];
+    return`<article class="scard"><div class="sart">${ART[z.art]()}</div><div class="sbody">
+     <h3>${n}<button class="fb" data-f="${n}" data-r="${rs[0]?rs[0].id:''}"><span class="z">図鑑</span></button></h3>
+     ${sz?`<p class="why">サイズの目安：<b>${sz[0]}</b></p>`:''}
+     <p class="sreg"><span class="lb">旬のエリア</span>${rs.map(r=>r.name).join('、')}</p>
+     <p class="sbest"><span class="lb">狙い目</span>${b?`<b class="g${b.g}">${b.mark}</b> ${dl(b.s).md}（${dl(b.s).w}）${b.r.name}`:'<span class="mut">2週間の予報では、条件のいい日がまだありません</span>'}</p>
+     <button class="gobtn sgo" data-shun="${n}" data-day="${b?b.s:TODAY}">${n}で狙い目の日とエリアを探す</button></div></article>`};
+  $('#out').innerHTML=(names.length?names.map(cardH).join(''):'<p class="empty">今月が旬の魚のデータがありません。</p>')
+   +(other.length?`<h2 style="margin-top:24px">旬ではないけれど狙える魚</h2><ul class="fish">${other.map(n=>`<li><button class="fb" data-f="${n}" data-r="">${n}<span class="z">図鑑</span></button></li>`).join('')}</ul>`:'');
+  const need=[...new Set(names.flatMap(rOf))].filter(r=>!WX[r.id]);
+  if(need.length)Promise.all(need.map(load)).then(()=>{if(st.view==='shun')renderShun();setMode()});
+}
 function renderCtl(){
-  if(st.view==='hot'){
+  if(st.view==='shun'){
+    $('#ctl').innerHTML=`<p class="hint">${parse(TODAY).getMonth()+1}月が旬の魚です。釣りたい魚から、狙い目の日とエリアを探せます。</p>`;
+  }else if(st.view==='hot'){
     $('#ctl').innerHTML='<p class="hint">予報が出ている日の中から、◎のエリアだけを日付順に表示します。エリアをタップすると詳細へ。</p>';
   }else if(st.view==='date'){
     const days=[...Array(14)].map((_,i)=>{const s=add(TODAY,i),d=dl(s);return`<button class="${d.cls}" data-d="${s}" aria-pressed="${s===st.date}">${d.w}<b>${d.md.split('/')[1]}</b></button>`}).join('');
@@ -921,6 +956,7 @@ function renderCtl(){
   }
 }
 function render(){
+  $('#tShun').setAttribute('aria-pressed',st.view==='shun');$('#flt').style.display=st.view==='shun'?'none':'';
   $('#tDate').setAttribute('aria-pressed',st.view==='date');$('#tReg').setAttribute('aria-pressed',st.view==='reg');$('#tHot').setAttribute('aria-pressed',st.view==='hot');
   $('#top').checked=st.top;
   {const sm=[...METH.filter(m=>st.meth.includes(m.k)).map(m=>m.n)];
@@ -928,16 +964,18 @@ function render(){
    $('#fsum').textContent=sm.length?sm.join('・'):'すべての釣り方・魚';$('#flt').open=st.fopen;}
   {const ch=fishChoices(),ms=fishMonths(),out=st.fish.filter(n=>!ch.includes(n));
    $('#fishL').innerHTML=`魚で絞る<span>（${ms.join('・')}月に狙える魚）</span>`;
-   $('#fishf').innerHTML=[...ch.map(n=>`<button class="chip" data-fk="${n}" aria-pressed="${st.fish.includes(n)}">${n}</button>`),
+   const pk=shunSet(ms);
+   $('#fishf').innerHTML=[...ch.map(n=>`<button class="chip" data-fk="${n}" aria-pressed="${st.fish.includes(n)}">${n}${pk.has(n)?'<span class="shn">旬</span>':''}</button>`),
      ...out.map(n=>`<button class="chip" data-fk="${n}" aria-pressed="true">${n}（時期外れ）</button>`)].join('')+(st.fish.length?'<button class="chip clr" data-fk="">解除</button>':'');}
   $('#meth').innerHTML=METH.map(m=>`<button class="chip" data-mk="${m.k}" aria-pressed="${st.meth.includes(m.k)}">${m.n}</button>`).join('')+(st.meth.length?'<button class="chip clr" data-mk="">解除</button>':'');
-  $('#top').closest('label').style.display=st.view==='hot'?'none':'';
+  $('#top').closest('label').style.display=st.view==='hot'||st.view==='shun'?'none':'';
   $('#topL').textContent=st.view==='date'?'その日に釣れる可能性が高い地域に絞る':'狙い目の日（◎・○）に絞る';
-  renderCtl();st.view==='date'?renderDate():st.view==='reg'?renderReg():renderHot();
+  renderCtl();st.view==='date'?renderDate():st.view==='reg'?renderReg():st.view==='shun'?renderShun():renderHot();
 }
 $('#tDate').onclick=()=>{st.view='date';save();render()};
 $('#tReg').onclick=()=>{st.view='reg';save();render()};
 $('#tHot').onclick=()=>{st.view='hot';save();render()};
+$('#tShun').onclick=()=>{st.view='shun';save();render()};
 $('#fishf').onclick=e=>{const b=e.target.closest('[data-fk]');if(!b)return;const k=b.dataset.fk;
   st.fish=!k?[]:st.fish.includes(k)?st.fish.filter(x=>x!==k):[...st.fish,k];save();render()};
 $('#flt').addEventListener('toggle',()=>{st.fopen=$('#flt').open;save()});
