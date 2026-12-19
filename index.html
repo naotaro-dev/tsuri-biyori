@@ -58,7 +58,7 @@ input[type=date]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;
 #meth{gap:6px}#meth .chip{min-height:38px;font-size:14px;padding:0 12px}
 #meth .clr{border-style:dashed}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.mode{font-size:13px;color:var(--mut);margin:0 0 14px}
+.mode{font-size:13px;color:var(--mut);margin:0 0 14px}.mode b{color:var(--bad)}.retry{font:inherit;font-size:13px;min-height:36px;padding:0 12px;margin-left:4px;border-radius:18px;border:1.5px solid var(--sea);background:none;color:var(--ink);cursor:pointer}
 main{max-width:860px}
 .card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .g{width:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-size:52px;font-weight:900;line-height:1}
@@ -758,7 +758,7 @@ const windLv=ws=>ws>10?2:ws>7?1:0, waveLv=h=>h>1.5?2:h>.8?1:0;
 function wavNote(){
   const ms=Object.values(WX);
   if(!ms.length)return'予報データを確認中…';
-  if(!ms.some(x=>x.mode==='live'))return'プレビュー版のため、波のデータはありません';
+  if(!ms.some(x=>x.mode!=='snap'))return'最新の予報が取れていないため、波のデータはありません';
   let last=null;ms.forEach(x=>Object.entries(x.days).forEach(([k,w])=>{if(w.wave!=null&&(!last||k>last))last=k}));
   if(!last)return'波のデータが取得できませんでした';
   const n=add(last,1),d=dl(n);return`${d.md}（${d.w}）からは、波のデータがありません`;
@@ -873,25 +873,40 @@ const VIS=()=>REGIONS.filter(inArea);
 const save=()=>{try{localStorage.setItem('tsuri',JSON.stringify(st))}catch(e){}};
 
 /* 予報：地域ごとに必要になった時だけ取得してキャッシュ */
-const WX={};let live=null;
-async function getJSON(u){const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
-async function load(r){
-  if(WX[r.id])return WX[r.id];
-  if(live!==false){
+const WX={};let live=null,wxErr='',wxAt=null,wxP=null;
+const FURL=q=>`https://api.open-meteo.com/v1/forecast?${q}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&wind_speed_unit=ms&forecast_days=14`;
+const MURL=q=>`https://marine-api.open-meteo.com/v1/marine?${q}&daily=wave_height_max&forecast_days=8`;
+async function getJSON(u,ms=15000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  catch(e){throw new Error(e.name==='AbortError'?'通信がタイムアウトしました':e.message==='Failed to fetch'||e.message==='Load failed'?'通信できませんでした':e.message)}
+  finally{clearTimeout(t)}}
+const num=v=>v==null?null:Number(v);
+/* 全エリア分を1回の通信でまとめて取得（失敗したら1回だけやり直す） */
+function buildWX(fa,ma,mode){
+  REGIONS.forEach((r,i)=>{const f=fa[i],m=ma&&ma[i];if(!f||!f.daily){return}
+    const days={},D=f.daily;
+    D.time.forEach((t,k)=>{days[t]={hi:num(D.temperature_2m_max[k]),lo:num(D.temperature_2m_min[k]),pop:num(D.precipitation_probability_max[k])??0,cond:wcode(Number(D.weather_code[k])),ws:num(D.wind_speed_10m_max[k]),wd:num(D.wind_direction_10m_dominant[k])??0}});
+    if(m&&m.daily)m.daily.time.forEach((t,k)=>{if(days[t]&&m.daily.wave_height_max[k]!=null)days[t].wave=Number(m.daily.wave_height_max[k])});
+    WX[r.id]={mode,days}})}
+function snapAll(){REGIONS.forEach(r=>{if(WX[r.id])return;const days={};for(const[k,v]of Object.entries(r.snap||{}))days[k]={hi:v[0],lo:v[1],pop:v[2],cond:v[3]};WX[r.id]={mode:'snap',days}})}
+function ensureWX(){
+  if(wxP)return wxP;
+  wxP=(async()=>{
+    const q=`latitude=${REGIONS.map(r=>r.lat).join(',')}&longitude=${REGIONS.map(r=>r.lon).join(',')}&timezone=Asia%2FTokyo`;
     try{
-      const q=`latitude=${r.lat}&longitude=${r.lon}&timezone=Asia%2FTokyo`;
-      const [f,m]=await Promise.all([
-        getJSON(`https://api.open-meteo.com/v1/forecast?${q}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&wind_speed_unit=ms&forecast_days=14`),
-        getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&daily=wave_height_max&forecast_days=8`).catch(()=>null)]);
-      const days={};const D=f.daily;
-      D.time.forEach((t,i)=>{days[t]={hi:Number(D.temperature_2m_max[i]),lo:Number(D.temperature_2m_min[i]),pop:Number(D.precipitation_probability_max[i]),cond:wcode(Number(D.weather_code[i])),ws:Number(D.wind_speed_10m_max[i]),wd:Number(D.wind_direction_10m_dominant[i])}});
-      if(m&&m.daily)m.daily.time.forEach((t,i)=>{if(days[t]&&m.daily.wave_height_max[i]!=null)days[t].wave=Number(m.daily.wave_height_max[i])});
-      live=true;return WX[r.id]={mode:'live',days};
-    }catch(e){live=false}
-  }
-  const days={};for(const[k,v]of Object.entries(r.snap))days[k]={hi:v[0],lo:v[1],pop:v[2],cond:v[3]};
-  return WX[r.id]={mode:'snap',days};
-}
+      let f;for(let k=0;k<2;k++){try{f=await getJSON(FURL(q));break}catch(e){if(k===1)throw e;await new Promise(s=>setTimeout(s,1500))}}
+      let m=null;try{m=await getJSON(MURL(q))}catch(e){}
+      const fa=Array.isArray(f)?f:[f],ma=m?(Array.isArray(m)?m:[m]):null;
+      buildWX(fa,ma,'live');live=true;wxErr='';wxAt=Date.now();
+      try{localStorage.setItem('tsuri-wx',JSON.stringify({t:wxAt,fa,ma}))}catch(e){}
+    }catch(e){
+      live=false;wxErr=e.message||'不明なエラー';
+      try{const c=JSON.parse(localStorage.getItem('tsuri-wx')||'null');if(c&&c.fa){buildWX(c.fa,c.ma,'cache');wxAt=c.t}}catch(_){}
+    }
+    snapAll();
+  })();
+  return wxP}
+async function load(r){await ensureWX();return WX[r.id]}
 
 /* 判定ロジック */
 function score(r,s){
@@ -933,8 +948,13 @@ function card(r,s){
 }
 function setMode(){
   updateChips();
-  const ms=Object.values(WX).map(x=>x.mode);
-  $('#mode').textContent=!ms.length?'予報データを確認中…':ms.includes('live')?'最新の予報（Open-Meteo）で判定中・風と波を含む':'プレビュー版：保存しておいた天気予報（ウェザーニューズ）で判定中。最新の予報と風・波はGitHub版で表示されます';
+  const ms=Object.values(WX).map(x=>x.mode),at=wxAt?new Date(wxAt):null,ts=at?`${at.getMonth()+1}/${at.getDate()} ${at.getHours()}:${String(at.getMinutes()).padStart(2,'0')}`:'';
+  const retry='<button class="retry" id="wxRetry">もう一度取得する</button>';
+  $('#mode').innerHTML=!ms.length?'予報データを確認中…'
+   :ms.includes('live')?`最新の予報（Open-Meteo・${ts}取得）で判定中・風と波を含む`
+   :ms.includes('cache')?`<b>最新の予報を取得できませんでした</b>（${wxErr}）。${ts}に取得した予報で表示しています ${retry}`
+   :`<b>最新の予報を取得できませんでした</b>（${wxErr||'このページでは外部の予報を取得できません'}）。保存しておいた古い予報で表示しています ${retry}`;
+  const rb=document.getElementById('wxRetry');if(rb)rb.onclick=()=>{wxP=null;for(const k in WX)delete WX[k];$('#mode').textContent='予報データを確認中…';render()};
 }
 
 /* 日付ビュー：画面に入ったカードだけ予報を取りにいく */
